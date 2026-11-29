@@ -5,6 +5,7 @@ import com.example.individuals.dto.TransactionInitResponse;
 import com.example.individualsapi.dto.keycloak.KeycloakTokenResponse;
 import com.example.individualsapi.service.PaymentService;
 import com.example.individualsapi.service.TransactionService;
+import com.example.payment.dto.PaymentRequest;
 import com.example.transaction.api.TransactionApiClient;
 import com.example.transaction.dto.TransferInitRequest;
 import org.hamcrest.core.IsEqual;
@@ -14,6 +15,7 @@ import org.mockito.Captor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -47,6 +49,8 @@ public class TransactionControllerIT extends BaseIntegrationTest {
 
     @Captor
     ArgumentCaptor<TransferInitRequest> transferInitRequestArgumentCaptor;
+    @Captor
+    ArgumentCaptor<PaymentRequest> paymentRequestCaptor;
     @MockitoBean
     Clock clock;
 
@@ -221,7 +225,39 @@ public class TransactionControllerIT extends BaseIntegrationTest {
                 .jsonPath("$.status").value(IsEqual.equalTo("SUCCESS"));
 
         verify(transactionService).success(transactionId, "prosto transaction id", userUid);
-        verify(transactionService, never()).failed(any(), any());
+        verify(transactionService, never()).failed(any(), any(), any());
+        verify(paymentService).createPayment(paymentRequestCaptor.capture());
+
+        assertThat(paymentRequestCaptor.getValue())
+                .hasFieldOrPropertyWithValue("amount", BigDecimal.valueOf(40.44));
+        deleteUser(keycloakUserId, adminToken).block();
+    }
+
+    @Test
+    void depositConfirm_whenPaymentServiceReturns200ButNotSuccess_shouldFailedTransactionAndReturn502() {
+        String adminToken = adminToken().block();
+        UUID userUid = UUID.fromString("dddddddd-dddd-dddd-dddd-111111111111");
+        String keycloakUserId = createUser("user@aaa.ru", "34222", adminToken, userUid).block();
+        KeycloakTokenResponse tokenResponse = userTokenResponse("user@aaa.ru", "34222").block();
+        String userToken = tokenResponse.accessToken();
+        UUID transactionId = UUID.fromString("10000000-0000-0000-0000-000000000001");
+        UUID walletId = UUID.fromString("dddddddd-dddd-dddd-dddd-111111111111");
+        String depositConfirmRequest = depositConfirmRequest(userUid, walletId);
+
+        client.post()
+                .uri("/api/v1/transactions/confirm")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + userToken)
+                .bodyValue(depositConfirmRequest)
+                .exchange()
+                .expectStatus().isEqualTo(HttpStatus.BAD_GATEWAY)
+                .expectBody()
+                .jsonPath("$.status").value(IsEqual.equalTo(502))
+                .jsonPath("$.error").value(IsEqual.equalTo("Service Payment-service unavailable"));
+
+
+        verify(transactionService).failed(transactionId, "prosto transaction id", userUid);
+        verify(transactionService, never()).success(any(), any(), any());
         deleteUser(keycloakUserId, adminToken).block();
     }
 
@@ -233,11 +269,10 @@ public class TransactionControllerIT extends BaseIntegrationTest {
         KeycloakTokenResponse tokenResponse = userTokenResponse("user@aaa.ru", "34222").block();
         String userToken = tokenResponse.accessToken();
         UUID transactionId = UUID.fromString("00000000-0000-0000-0000-000000000011");
-        UUID walletId = UUID.fromString("99999999-9999-9999-9999-999999999999");
+        UUID walletId = UUID.fromString("99999999-9999-9999-9999-999999999998");
         String depositConfirmRequest = depositConfirmRequest(userUid, walletId);
 
-        client.mutateWith((builder, handler, connection) -> builder.responseTimeout(Duration.ofSeconds(30)).build())
-                .post()
+        client.post()
                 .uri("/api/v1/transactions/confirm")
                 .contentType(MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + userToken)
@@ -248,10 +283,35 @@ public class TransactionControllerIT extends BaseIntegrationTest {
                 .jsonPath("$.error").value(IsEqual.equalTo("Service Payment-service unavailable"))
                 .jsonPath("$.status").value(IsEqual.equalTo(502));
 
-        verify(transactionService).failed(transactionId, userUid);
+        verify(transactionService).failed(transactionId, null, userUid);
         verify(transactionService, never()).success(any(), any(), any());
         deleteUser(keycloakUserId, adminToken).block();
     }
+
+    @Test
+    void depositConfirm_whenUserIdNotEqualsWalletUserId_shouldReturnForbidden() {
+        String adminToken = adminToken().block();
+        UUID userUid = UUID.fromString("11111111-aaaa-aaaa-aaaa-111111111111");
+        String keycloakUserId = createUser("user@aaa.ru", "34222", adminToken, userUid).block();
+        KeycloakTokenResponse tokenResponse = userTokenResponse("user@aaa.ru", "34222").block();
+        String userToken = tokenResponse.accessToken();
+        UUID walletId = UUID.fromString("11111111-aaaa-aaaa-aaaa-111111111111");
+        String depositConfirmRequest = depositConfirmRequest(userUid, walletId);
+
+        client.post()
+                .uri("/api/v1/transactions/confirm")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + userToken)
+                .bodyValue(depositConfirmRequest)
+                .exchange()
+                .expectStatus().isForbidden();
+
+        verify(transactionService, never()).success(any(), any(), any());
+        verify(transactionService, never()).failed(any(), any(), any());
+        verify(paymentService, never()).createPayment(any());
+        deleteUser(keycloakUserId, adminToken).block();
+    }
+
 
     @Test
     void withdrawalConfirm() {
@@ -278,7 +338,11 @@ public class TransactionControllerIT extends BaseIntegrationTest {
                 .jsonPath("$.status").value(IsEqual.equalTo("SUCCESS"));
 
         verify(transactionService).success(transactionId, "prosto transaction id", userUid);
-        verify(transactionService, never()).failed(any(), any());
+        verify(transactionService, never()).failed(any(), any(), any());
+        verify(paymentService).createPayment(paymentRequestCaptor.capture());
+
+        assertThat(paymentRequestCaptor.getValue())
+                .hasFieldOrPropertyWithValue("amount", BigDecimal.valueOf(555));
         deleteUser(keycloakUserId, adminToken).block();
     }
 
@@ -290,7 +354,7 @@ public class TransactionControllerIT extends BaseIntegrationTest {
         KeycloakTokenResponse tokenResponse = userTokenResponse("user@aaa.ru", "34222").block();
         String userToken = tokenResponse.accessToken();
         UUID transactionId = UUID.fromString("00000000-0000-0000-0000-000000000012");
-        UUID walletId = UUID.fromString("88888888-8888-8888-8888-888888888888");
+        UUID walletId = UUID.fromString("88888888-8888-8888-8888-888888888889");
         String depositConfirmRequest = withdrawalConfirmRequest(userUid, walletId);
 
         client.post()
@@ -304,7 +368,58 @@ public class TransactionControllerIT extends BaseIntegrationTest {
                 .jsonPath("$.error").value(IsEqual.equalTo("Service Payment-service unavailable"))
                 .jsonPath("$.status").value(IsEqual.equalTo(502));
 
-        verify(transactionService).failed(transactionId, userUid);
+        verify(transactionService).failed(transactionId, null, userUid);
+        verify(transactionService, never()).success(any(), any(), any());
+        deleteUser(keycloakUserId, adminToken).block();
+    }
+
+    @Test
+    void withdrawalConfirm_whenUserIdNotEqualsWalletUserId_shouldReturnForbidden() {
+        String adminToken = adminToken().block();
+        UUID userUid = UUID.fromString("cccccccc-cccc-cccc-cccc-cccccccccccc");
+        String keycloakUserId = createUser("user@aaa.ru", "34222", adminToken, userUid).block();
+        KeycloakTokenResponse tokenResponse = userTokenResponse("user@aaa.ru", "34222").block();
+        String userToken = tokenResponse.accessToken();
+        UUID walletId = UUID.fromString("22222222-aaaa-aaaa-aaaa-222222222222");
+        String depositConfirmRequest = withdrawalConfirmRequest(userUid, walletId);
+
+        client.post()
+                .uri("/api/v1/transactions/confirm")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + userToken)
+                .bodyValue(depositConfirmRequest)
+                .exchange()
+                .expectStatus().isForbidden();
+
+        verify(transactionService, never()).failed(any(), any(), any());
+        verify(transactionService, never()).failed(any(), any(), any());
+        verify(paymentService, never()).createPayment(any());
+        deleteUser(keycloakUserId, adminToken).block();
+    }
+
+    @Test
+    void withdrawalConfirm_whenPaymentServiceReturns200ButNotSuccess_shouldFailedTransactionAndReturn502() {
+        String adminToken = adminToken().block();
+        UUID userUid = UUID.fromString("dddddddd-dddd-dddd-dddd-111111111112");
+        String keycloakUserId = createUser("user@aaa.ru", "34222", adminToken, userUid).block();
+        KeycloakTokenResponse tokenResponse = userTokenResponse("user@aaa.ru", "34222").block();
+        String userToken = tokenResponse.accessToken();
+        UUID transactionId = UUID.fromString("10000000-0000-0000-0000-000000000002");
+        UUID walletId = UUID.fromString("dddddddd-dddd-dddd-dddd-111111111112");
+        String depositConfirmRequest = withdrawalConfirmRequest(userUid, walletId);
+
+        client.post()
+                .uri("/api/v1/transactions/confirm")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + userToken)
+                .bodyValue(depositConfirmRequest)
+                .exchange()
+                .expectStatus().isEqualTo(HttpStatus.BAD_GATEWAY)
+                .expectBody()
+                .jsonPath("$.status").value(IsEqual.equalTo(502))
+                .jsonPath("$.error").value(IsEqual.equalTo("Service Payment-service unavailable"));
+
+        verify(transactionService).failed(transactionId, "prosto transaction id", userUid);
         verify(transactionService, never()).success(any(), any(), any());
         deleteUser(keycloakUserId, adminToken).block();
     }

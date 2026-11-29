@@ -6,12 +6,17 @@ import com.example.payment.api.PaymentApi;
 import com.example.payment.api.PaymentMethodApi;
 import io.micrometer.observation.ObservationRegistry;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.HttpRequest;
+import org.springframework.http.client.*;
+import org.springframework.http.client.support.BasicAuthenticationInterceptor;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
+
+import java.io.IOException;
 
 @Configuration
 @RequiredArgsConstructor
@@ -37,8 +42,9 @@ public class HttpServiceConfig {
                 .builder()
                 .observationRegistry(observationRegistry)
                 .baseUrl(properties.getCurrencyRate().getBaseUrl())
-                .requestFactory(new SimpleClientHttpRequestFactory())
+                .requestFactory(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory()))
                 .requestInterceptor(new AdminTokenClientHttpRequestInterceptor(tokenHolder))
+                .requestInterceptor(new LoggingRequestInterceptor())
                 .build();
     }
 
@@ -50,12 +56,15 @@ public class HttpServiceConfig {
 
     @Bean
     RestClient paymentRestClient() {
+        AppProperties.PaymentService props = properties.getPayment();
+
         return RestClient
                 .builder()
                 .observationRegistry(observationRegistry)
                 .baseUrl(properties.getPayment().getBaseUrl())
-                .requestFactory(new SimpleClientHttpRequestFactory())
-                .requestInterceptor(new AdminTokenClientHttpRequestInterceptor(tokenHolder))
+                .requestFactory(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory()))
+                .requestInterceptor(new BasicAuthenticationInterceptor(props.getUser(), props.getPassword()))
+                .requestInterceptor(new LoggingRequestInterceptor())
                 .build();
     }
 
@@ -75,5 +84,17 @@ public class HttpServiceConfig {
     @Bean
     PaymentMethodApi paymentMethodApi(HttpServiceProxyFactory paymentHttpServiceProxyFactory) {
         return paymentHttpServiceProxyFactory.createClient(PaymentMethodApi.class);
+    }
+
+    @Slf4j
+    private static class LoggingRequestInterceptor implements ClientHttpRequestInterceptor {
+
+        @Override
+        public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution) throws IOException {
+            log.info("---> {} {}", request.getMethod(), request.getURI());
+            ClientHttpResponse response = execution.execute(request, body);
+            log.info("<--- {} {}", response.getStatusCode(), new String(response.getBody().readAllBytes()));
+            return response;
+        }
     }
 }

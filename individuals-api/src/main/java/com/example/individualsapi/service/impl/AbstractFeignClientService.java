@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 @Slf4j
 public abstract class AbstractFeignClientService {
 
-    protected abstract ExternalService getService();
+    protected abstract Services getService();
 
     protected abstract ObjectMapper getObjectMapper();
 

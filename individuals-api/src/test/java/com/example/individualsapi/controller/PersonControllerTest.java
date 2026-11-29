@@ -7,7 +7,7 @@ import com.example.individualsapi.configuration.AdminTokenHolder;
 import com.example.individualsapi.configuration.SecurityConfig;
 import com.example.individualsapi.exception.AccessDeniedException;
 import com.example.individualsapi.exception.BadRequestException;
-import com.example.individualsapi.exception.ExternalService;
+import com.example.individualsapi.exception.Services;
 import com.example.individualsapi.exception.ExternalServiceUnavailableException;
 import com.example.individualsapi.mapper.KeycloakMapper;
 import com.example.individualsapi.mapper.PersonMapper;
@@ -96,7 +96,7 @@ class PersonControllerTest {
     @Test
     void apiV1IndividualsPostShouldReturn502() {
         when(userService.register(userRequest()))
-                .thenThrow(new ExternalServiceUnavailableException(ExternalService.PERSON_SERVICE));
+                .thenThrow(new ExternalServiceUnavailableException(Services.PERSON_SERVICE));
 
         client.post()
                 .uri("/api/v1/individuals")
@@ -188,7 +188,7 @@ class PersonControllerTest {
 
     @Test
     void IndividualIdDeleteReturn403() {
-        when(userService.deleteUser(individualId)).thenThrow(new AccessDeniedException(ExternalService.PERSON_SERVICE, 403));
+        when(userService.deleteUser(individualId)).thenThrow(new AccessDeniedException(Services.PERSON_SERVICE, 403));
         when(decoder.decode("superSecretToken")).thenReturn(Mono.just(jwt()));
 
         client.delete()

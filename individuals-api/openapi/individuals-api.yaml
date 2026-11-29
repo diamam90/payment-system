@@ -16,6 +16,8 @@ tags:
     description: Транзакции пользователей
   - name: auth
     description: Регистрация пользователя
+  - name: payment-service
+    description: Взаимодействие с платежной системой
 
 paths:
   /api/v1/auth/login:
@@ -441,6 +443,43 @@ paths:
                 items:
                   $ref: '#/components/schemas/TransactionStatusResponse'
 
+  /api/v1/payment-methods/{currencyCode}:
+    get:
+      tags: [payment-service]
+      operationId: getPaymentMethods
+      parameters:
+        - name: currencyCode
+          in: path
+          required: true
+          description: Код валюты
+          schema:
+            type: string
+        - name: countryCode
+          in: query
+          required: false
+          description: Код страны
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          description: Тип метода TRANSACTION/PAYOUT
+          schema:
+            enum: [TRANSACTION, PAYOUT]
+      responses:
+        '200':
+          description: Список доступных платежных методов
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PaymentMethodResponse'
+        '404':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
 components:
   securitySchemes:
@@ -560,8 +599,6 @@ components:
             state:
               type: string
 
-
-
     UserInfoResponse:
       type: object
       properties:
@@ -637,9 +674,6 @@ components:
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
@@ -652,9 +686,6 @@ components:
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
@@ -666,22 +697,19 @@ components:
         targetUserUid:
           type: string
           format: uuid
-      required: [ type, userUid, walletUid, amount, targetWalletUid, targetUserUid ]
+      required: [ type, walletUid, amount, targetWalletUid, targetUserUid ]
 
     WithdrawalInitRequest:
       type: object
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
         amount:
           type: number
-      required: [ type, userUid, walletUid, amount ]
+      required: [ type, walletUid, amount ]
 
     TransactionConfirmRequest:
       type: object
@@ -702,9 +730,6 @@ components:
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
@@ -719,9 +744,6 @@ components:
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
@@ -903,3 +925,30 @@ components:
           type: string
         userType:
           type: string
+
+    PaymentMethodResponse:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        provider_method_type: { type: string }
+        image_url: { type: string }
+        required_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequiredField'
+
+    RequiredField:
+      type: object
+      properties:
+        uid: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        placeholder: { type: string }
+        data_type: { type: string }
+        validation_type: { type: string }
+        validation_rule: { type: string }
+        default_value: { type: string }
+        values_options:
+          type: array
+          items: { type: string }

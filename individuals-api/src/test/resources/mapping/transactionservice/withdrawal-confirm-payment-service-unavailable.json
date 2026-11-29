@@ -18,7 +18,7 @@
       {
         "matchesJsonPath": {
           "expression": "$.walletUid",
-          "contains": "88888888-8888-8888-8888-888888888888"
+          "contains": "88888888-8888-8888-8888-888888888889"
         }
       }
     ]

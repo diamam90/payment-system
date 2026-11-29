@@ -66,7 +66,7 @@ class TransactionServiceImplTest {
     @Test
     void depositInit() {
         // given
-        var request = TransactionStub.IndividualService.depositInitRequest(SOURCE_USER_ID, SOURCE_WALLET_ID);
+        var request = TransactionStub.IndividualService.depositInitRequest(SOURCE_WALLET_ID);
         var expectedResponse = TransactionStub.IndividualService.depositInitResponse(SOURCE_WALLET_ID);
         var transactionServiceRequest = TransactionStub.TransactionService.depositInitRequest(SOURCE_USER_ID, SOURCE_WALLET_ID);
         var transactionServiceResponse = TransactionStub.TransactionService.depositInitResponse(SOURCE_WALLET_ID);
@@ -74,7 +74,7 @@ class TransactionServiceImplTest {
         when(transactionApiClient.transactionInit(transactionServiceRequest))
                 .thenReturn(new ResponseEntity<>(transactionServiceResponse, HttpStatus.OK));
         // then
-        StepVerifier.create(transactionService.transactionInit(request))
+        StepVerifier.create(transactionService.transactionInit(request, SOURCE_USER_ID))
                 .expectNext(expectedResponse)
                 .verifyComplete();
     }
@@ -84,7 +84,7 @@ class TransactionServiceImplTest {
         // given
         BigDecimal rate = BigDecimal.valueOf(1);
         String currencyCode = "ABC";
-        var request = TransactionStub.IndividualService.transferInitRequest(SOURCE_USER_ID, SOURCE_WALLET_ID, TARGET_USER_ID, TARGET_WALLET_ID);
+        var request = TransactionStub.IndividualService.transferInitRequest(SOURCE_WALLET_ID, TARGET_USER_ID, TARGET_WALLET_ID);
         var expectedResponse = TransactionStub.IndividualService.transferInitResponse(SOURCE_WALLET_ID, TARGET_WALLET_ID);
         var transactionServiceRequest = TransactionStub.TransactionService.transferInitRequest(SOURCE_USER_ID, SOURCE_WALLET_ID, TARGET_USER_ID, TARGET_WALLET_ID, rate);
         var transactionServiceResponse = TransactionStub.TransactionService.transferInitResponse(SOURCE_WALLET_ID, TARGET_WALLET_ID);
@@ -98,7 +98,7 @@ class TransactionServiceImplTest {
         when(transactionApiClient.transactionInit(transactionServiceRequest))
                 .thenReturn(new ResponseEntity<>(transactionServiceResponse, HttpStatus.OK));
         // then
-        StepVerifier.create(transactionService.transactionInit(request))
+        StepVerifier.create(transactionService.transactionInit(request, SOURCE_USER_ID))
                 .expectNext(expectedResponse)
                 .verifyComplete();
 
@@ -111,7 +111,7 @@ class TransactionServiceImplTest {
         BigDecimal rate = BigDecimal.valueOf(30);
         String sourceCode = "ABC";
         String targetCode = "CDA";
-        var request = TransactionStub.IndividualService.transferInitRequest(SOURCE_USER_ID, SOURCE_WALLET_ID, TARGET_USER_ID, TARGET_WALLET_ID);
+        var request = TransactionStub.IndividualService.transferInitRequest(SOURCE_WALLET_ID, TARGET_USER_ID, TARGET_WALLET_ID);
         var expectedResponse = TransactionStub.IndividualService.transferInitResponse(SOURCE_WALLET_ID, TARGET_WALLET_ID);
         var transactionServiceRequest = TransactionStub.TransactionService.transferInitRequest(SOURCE_USER_ID, SOURCE_WALLET_ID, TARGET_USER_ID, TARGET_WALLET_ID, rate);
         var transactionServiceResponse = TransactionStub.TransactionService.transferInitResponse(SOURCE_WALLET_ID, TARGET_WALLET_ID);
@@ -129,7 +129,7 @@ class TransactionServiceImplTest {
         when(transactionApiClient.transactionInit(transactionServiceRequest))
                 .thenReturn(new ResponseEntity<>(transactionServiceResponse, HttpStatus.OK));
         // then
-        StepVerifier.create(transactionService.transactionInit(request))
+        StepVerifier.create(transactionService.transactionInit(request, SOURCE_USER_ID))
                 .expectNext(expectedResponse)
                 .verifyComplete();
     }
@@ -137,7 +137,7 @@ class TransactionServiceImplTest {
     @Test
     void withdrawalInit() {
         // given
-        var request = TransactionStub.IndividualService.withdrawalInitRequest(SOURCE_USER_ID, SOURCE_WALLET_ID);
+        var request = TransactionStub.IndividualService.withdrawalInitRequest(SOURCE_WALLET_ID);
         var expectedResponse = TransactionStub.IndividualService.withdrawalInitResponse(SOURCE_WALLET_ID);
         var transactionServiceRequest = TransactionStub.TransactionService.withdrawalInitRequest(SOURCE_USER_ID, SOURCE_WALLET_ID);
         var transactionServiceResponse = TransactionStub.TransactionService.withdrawalInitResponse(SOURCE_WALLET_ID);
@@ -145,7 +145,7 @@ class TransactionServiceImplTest {
         when(transactionApiClient.transactionInit(transactionServiceRequest))
                 .thenReturn(new ResponseEntity<>(transactionServiceResponse, HttpStatus.OK));
         // then
-        StepVerifier.create(transactionService.transactionInit(request))
+        StepVerifier.create(transactionService.transactionInit(request, SOURCE_USER_ID))
                 .expectNext(expectedResponse)
                 .verifyComplete();
     }
@@ -153,7 +153,7 @@ class TransactionServiceImplTest {
     @Test
     void depositConfirm() {
         // given
-        var request = TransactionStub.IndividualService.depositConfirmRequest(SOURCE_USER_ID, SOURCE_WALLET_ID);
+        var request = TransactionStub.IndividualService.depositConfirmRequest(SOURCE_WALLET_ID);
         var expectedResponse = TransactionStub.IndividualService.depositConfirmResponse(SOURCE_USER_ID, SOURCE_WALLET_ID);
         var transactionServiceRequest = TransactionStub.TransactionService.depositConfirmRequest(SOURCE_USER_ID, SOURCE_WALLET_ID);
         var transactionServiceResponse = TransactionStub.TransactionService.depositConfirmResponse(SOURCE_USER_ID, SOURCE_WALLET_ID);
@@ -161,7 +161,7 @@ class TransactionServiceImplTest {
         when(transactionApiClient.transactionConfirm(transactionServiceRequest))
                 .thenReturn(ResponseEntity.ok(transactionServiceResponse));
         // then
-        StepVerifier.create(transactionService.transactionConfirm(request))
+        StepVerifier.create(transactionService.transactionConfirm(request, SOURCE_USER_ID))
                 .expectNext(expectedResponse)
                 .verifyComplete();
     }
@@ -169,7 +169,7 @@ class TransactionServiceImplTest {
     @Test
     void withdrawalConfirm() {
         // given
-        var request = TransactionStub.IndividualService.withdrawalConfirmRequest(SOURCE_USER_ID, SOURCE_WALLET_ID);
+        var request = TransactionStub.IndividualService.withdrawalConfirmRequest(SOURCE_WALLET_ID);
         var expectedResponse = TransactionStub.IndividualService.withdrawalConfirmResponse(SOURCE_USER_ID, SOURCE_WALLET_ID);
         var transactionServiceRequest = TransactionStub.TransactionService.withdrawalConfirmRequest(SOURCE_USER_ID, SOURCE_WALLET_ID);
         var transactionServiceResponse = TransactionStub.TransactionService.withdrawalConfirmResponse(SOURCE_USER_ID, SOURCE_WALLET_ID);
@@ -177,7 +177,7 @@ class TransactionServiceImplTest {
         when(transactionApiClient.transactionConfirm(transactionServiceRequest))
                 .thenReturn(ResponseEntity.ok(transactionServiceResponse));
         // then
-        StepVerifier.create(transactionService.transactionConfirm(request))
+        StepVerifier.create(transactionService.transactionConfirm(request, SOURCE_USER_ID))
                 .expectNext(expectedResponse)
                 .verifyComplete();
     }
@@ -201,7 +201,7 @@ class TransactionServiceImplTest {
         when(transactionApiClient.transactionConfirm(transactionServiceRequest))
                 .thenReturn(new ResponseEntity<>(transactionServiceResponse, HttpStatus.OK));
         // then
-        StepVerifier.create(transactionService.transactionConfirm(request))
+        StepVerifier.create(transactionService.transactionConfirm(request, SOURCE_USER_ID))
                 .expectNext(expectedResponse)
                 .verifyComplete();
 
@@ -230,7 +230,7 @@ class TransactionServiceImplTest {
         when(transactionApiClient.transactionConfirm(transactionServiceRequest))
                 .thenReturn(new ResponseEntity<>(transactionServiceResponse, HttpStatus.OK));
         // then
-        StepVerifier.create(transactionService.transactionConfirm(request))
+        StepVerifier.create(transactionService.transactionConfirm(request, SOURCE_USER_ID))
                 .expectNext(expectedResponse)
                 .verifyComplete();
     }

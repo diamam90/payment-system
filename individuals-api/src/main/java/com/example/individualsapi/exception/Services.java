@@ -5,8 +5,9 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum ExternalService {
+public enum Services {
 
+    INDIVIDUALS_API("Individuals-Api"),
     PERSON_SERVICE("Person-service"),
     TRANSACTION_SERVICE("Transaction-service"),
     KEYCLOAK("Keycloak"),

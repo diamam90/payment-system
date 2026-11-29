@@ -2,3 +2,7 @@ logging:
   level:
     com.example: debug
     feign: debug
+
+spring:
+  reactor:
+    context-propagation: auto

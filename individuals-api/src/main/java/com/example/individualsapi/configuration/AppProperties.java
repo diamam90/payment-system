@@ -48,5 +48,7 @@ public class AppProperties {
     @Setter
     public static class PaymentService {
         private String baseUrl;
+        private String user;
+        private String password;
     }
 }

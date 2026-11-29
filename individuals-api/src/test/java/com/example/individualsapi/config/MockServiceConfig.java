@@ -39,6 +39,8 @@ public class MockServiceConfig {
 
             AppProperties.PaymentService paymentServiceProperties = new AppProperties.PaymentService();
             paymentServiceProperties.setBaseUrl(wireMock.getBaseUrl());
+            paymentServiceProperties.setUser("test");
+            paymentServiceProperties.setPassword("test");
             properties.setPayment(paymentServiceProperties);
         };
     }

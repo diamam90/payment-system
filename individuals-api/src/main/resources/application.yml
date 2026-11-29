@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: individuals-api
+  reactor:
+    context-propagation: auto
   security:
     oauth2:
       resourceserver:
@@ -43,6 +45,8 @@ individuals-api:
     base-url: ${CURRENCY_RATE_SERVICE_BASE_URL}
   payment:
     base-url: ${PAYMENT_SERVICE_BASE_URL}
+    user: ${PAYMENT_SERVICE_USER}
+    password: ${PAYMENT_SERVICE_PASSWORD}
 logging:
   level:
     com.example: debug

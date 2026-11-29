@@ -1,0 +1,21 @@
+{
+  "request": {
+    "urlPathTemplate": "/api/v1/transactions/{transactionId}",
+    "pathParameters": {
+      "transactionId": {
+        "or": [
+          {
+            "equalTo": "10000000-0000-0000-0000-000000000001"
+          },
+          {
+            "equalTo": "10000000-0000-0000-0000-000000000002"
+          }
+        ]
+      }
+    },
+    "method": "PATCH"
+  },
+  "response": {
+    "status": 200
+  }
+}

@@ -6,9 +6,9 @@ import lombok.Getter;
 public class AccessDeniedException extends RuntimeException {
 
     private final int status;
-    private final ExternalService service;
+    private final Services service;
 
-    public AccessDeniedException(ExternalService service, int status) {
+    public AccessDeniedException(Services service, int status) {
         this.status = status;
         this.service = service;
     }

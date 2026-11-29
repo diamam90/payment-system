@@ -5,10 +5,10 @@ import com.example.individuals.dto.*;
 import com.example.individualsapi.saga.DepositSaga;
 import com.example.individualsapi.saga.WithdrawalSaga;
 import com.example.individualsapi.service.TransactionService;
+import com.example.individualsapi.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
@@ -32,20 +32,31 @@ public class TransactionController implements TransactionServiceApi {
 
     @Override
     public Mono<ResponseEntity<TransactionStatusResponse>> getTransactionsStatusById(UUID transactionId, ServerWebExchange exchange) {
-        return exchange.getPrincipal()
-                .filter(principal -> principal instanceof JwtAuthenticationToken)
-                .cast(JwtAuthenticationToken.class)
-                .map(jwt -> jwt.getToken().getClaim("individual_id"))
-                .cast(String.class)
-                .map(UUID::fromString)
+        return JwtUtil.extractIndividualId(exchange)
                 .flatMap(id -> transactionService.findByIdAndUserId(transactionId, id))
                 .map(ResponseEntity::ok);
     }
 
     @Override
     public Mono<ResponseEntity<TransactionConfirmResponse>> transactionConfirm(Mono<TransactionConfirmRequest> body, ServerWebExchange exchange) {
-        return body
-                .flatMap(request -> {
+        return Mono.zip(JwtUtil.extractIndividualId(exchange), body)
+                .flatMap(tuple -> {
+                    TransactionConfirmRequest request = tuple.getT2();
+                    UUID individualId = tuple.getT1();
+                    String type = request.getType();
+                    if ("DEPOSIT".equals(type)) {
+                        return depositSaga.process((DepositConfirmRequest) request, individualId);
+                    } else if ("WITHDRAWAL".equals(type)) {
+                        return withdrawalSaga.process((WithdrawalConfirmRequest) request, individualId);
+                    } else {
+                        return transactionService.transactionConfirm(request, tuple.getT1());
+                    }
+                })
+                .map(response -> new ResponseEntity<>(response, HttpStatus.CREATED));
+        /*
+        return
+                .map(individualId -> {
+
                     if ("DEPOSIT".equals(request.getType())) {
                         return depositSaga.process((DepositConfirmRequest) request);
                     } else if ("WITHDRAWAL".equals(request.getType())) {
@@ -54,13 +65,14 @@ public class TransactionController implements TransactionServiceApi {
                         return transactionService.transactionConfirm(request);
                     }
                 })
-                .map(response -> new ResponseEntity<>(response, HttpStatus.CREATED));
+                .map(response -> new ResponseEntity<>(response, HttpStatus.CREATED));*/
     }
 
     @Override
     public Mono<ResponseEntity<TransactionInitResponse>> transactionInit
             (Mono<TransactionInitRequest> transactionInitRequest, ServerWebExchange exchange) {
-        return transactionInitRequest.flatMap(transactionService::transactionInit)
+        return Mono.zip(transactionInitRequest, JwtUtil.extractIndividualId(exchange))
+                .flatMap(tuple -> transactionService.transactionInit(tuple.getT1(), tuple.getT2()))
                 .map(response -> new ResponseEntity<>(response, HttpStatus.CREATED));
     }
 }

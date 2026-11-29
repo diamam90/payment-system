@@ -6,19 +6,19 @@
       {
         "matchesJsonPath": {
           "expression": "$.type",
-          "contains": "DEPOSIT"
+          "contains": "WITHDRAWAL"
         }
       },
       {
         "matchesJsonPath": {
           "expression": "$.userUid",
-          "contains": "66666666-6666-6666-6666-666666666666"
+          "contains": "dddddddd-dddd-dddd-dddd-111111111112"
         }
       },
       {
         "matchesJsonPath": {
           "expression": "$.walletUid",
-          "contains": "99999999-9999-9999-9999-999999999999"
+          "contains": "dddddddd-dddd-dddd-dddd-111111111112"
         }
       }
     ]
@@ -26,7 +26,7 @@
   "response": {
     "status": 200,
     "jsonBody": {
-      "uid": "00000000-0000-0000-0000-000000000011",
+      "uid": "10000000-0000-0000-0000-000000000002",
       "userUid": "{{jsonPath request.body '$.userUid'}}",
       "walletUid": "{{jsonPath request.body '$.walletUid'}}",
       "amount": "40.44",

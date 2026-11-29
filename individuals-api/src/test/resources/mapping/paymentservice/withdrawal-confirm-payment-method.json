@@ -5,11 +5,11 @@
   },
   "response": {
     "status": 200,
-    "jsonBody": {
+    "jsonBody": [{
       "id": "777",
       "name": "fake provider withdrawal",
       "providerMethodType":  "fake provider withdrawal-228"
-    },
+    }],
     "headers": {
       "Content-Type": "application/json"
     }

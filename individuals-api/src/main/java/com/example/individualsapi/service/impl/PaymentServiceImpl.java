@@ -1,6 +1,6 @@
 package com.example.individualsapi.service.impl;
 
-import com.example.individualsapi.exception.ExternalService;
+import com.example.individualsapi.exception.Services;
 import com.example.individualsapi.exception.ExternalServiceUnavailableException;
 import com.example.individualsapi.service.PaymentService;
 import com.example.payment.api.PaymentApi;
@@ -15,7 +15,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpStatusCodeException;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @Slf4j
 @Service
@@ -26,13 +29,19 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentMethodApi paymentMethodApi;
 
     @Override
-    @PreAuthorize("hasAuthority('person_service_wr') || principal.claims['individual_id'] != null")
-    public Mono<PaymentMethodResponse> getMethod(PaymentMethodFilter filter) {
-        ResponseEntity<PaymentMethodResponse> response = paymentMethodApi.getPaymentMethods(filter);
+    public Flux<PaymentMethodResponse> getMethods(PaymentMethodFilter filter) {
+        ResponseEntity<List<PaymentMethodResponse>> response = paymentMethodApi.getPaymentMethods(filter);
         if (response.getStatusCode().isError()) {
-            throw new ExternalServiceUnavailableException(ExternalService.PAYMENT_SERVICE);
+            log.error("Payment Service returns error: {}", response.getStatusCode());
+            throw new ExternalServiceUnavailableException(Services.PAYMENT_SERVICE);
         }
-        return Mono.justOrEmpty(response.getBody());
+
+        if (response.getBody() == null) {
+            log.error("Payment Service returns empty response");
+            throw new ExternalServiceUnavailableException(Services.PAYMENT_SERVICE);
+        }
+
+        return Flux.fromIterable(response.getBody());
     }
 
     @Override
@@ -42,7 +51,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .map(paymentApi::createPayment)
                 .onErrorMap(ex -> {
                     if (ex instanceof HttpStatusCodeException) {
-                        return new ExternalServiceUnavailableException(ExternalService.PAYMENT_SERVICE);
+                        return new ExternalServiceUnavailableException(Services.PAYMENT_SERVICE);
                     } else {
                         return ex;
                     }

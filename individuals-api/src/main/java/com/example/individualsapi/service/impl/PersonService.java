@@ -1,6 +1,6 @@
 package com.example.individualsapi.service.impl;
 
-import com.example.individualsapi.exception.ExternalService;
+import com.example.individualsapi.exception.Services;
 import com.example.person.api.IndividualsApiClient;
 import com.example.person.api.PrivateApiClient;
 import com.example.person.dto.IndividualRequest;
@@ -24,7 +24,7 @@ public class PersonService extends AbstractFeignClientService {
     private final PrivateApiClient privateClient;
     private final ObjectMapper objectMapper;
 
-    private final ExternalService service = ExternalService.PERSON_SERVICE;
+    private final Services service = Services.PERSON_SERVICE;
 
     @NewSpan("person_service.create")
     public IndividualResponse create(IndividualRequest request) {

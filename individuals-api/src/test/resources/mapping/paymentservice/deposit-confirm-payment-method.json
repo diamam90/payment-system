@@ -5,11 +5,11 @@
   },
   "response": {
     "status": 200,
-    "jsonBody": {
+    "jsonBody": [{
       "id": "666",
       "name": "fake provider deposit",
       "providerMethodType":  "fake provider deposit-228"
-    },
+    }],
     "headers": {
       "Content-Type": "application/json"
     }

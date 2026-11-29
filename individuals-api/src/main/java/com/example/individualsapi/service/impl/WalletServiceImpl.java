@@ -2,7 +2,7 @@ package com.example.individualsapi.service.impl;
 
 import com.example.individuals.dto.CreateWalletRequest;
 import com.example.individuals.dto.WalletResponse;
-import com.example.individualsapi.exception.ExternalService;
+import com.example.individualsapi.exception.Services;
 import com.example.individualsapi.mapper.WalletMapper;
 import com.example.individualsapi.service.WalletService;
 import com.example.transaction.api.WalletApiClient;
@@ -28,7 +28,7 @@ public class WalletServiceImpl extends AbstractFeignClientService implements Wal
     private final WalletMapper walletMapper;
     private final ObjectMapper objectMapper;
 
-    private final ExternalService service = ExternalService.TRANSACTION_SERVICE;
+    private final Services service = Services.TRANSACTION_SERVICE;
 
     @Override
     @NewSpan("wallet_service.create")

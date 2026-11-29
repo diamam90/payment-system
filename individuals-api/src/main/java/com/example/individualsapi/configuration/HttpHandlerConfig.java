@@ -15,7 +15,7 @@ public class HttpHandlerConfig {
     private final ApplicationContext context;
 
     @Bean
-    public HttpHandler handler(ObservationRegistry registry){
+    public HttpHandler handler(ObservationRegistry registry) {
         return WebHttpHandlerBuilder.applicationContext(context)
                 .observationRegistry(registry)
                 .build();

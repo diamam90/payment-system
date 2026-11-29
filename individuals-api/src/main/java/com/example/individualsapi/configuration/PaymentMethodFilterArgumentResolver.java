@@ -12,10 +12,14 @@ public class PaymentMethodFilterArgumentResolver implements HttpServiceArgumentR
     public boolean resolve(@Nullable Object argument, MethodParameter parameter, HttpRequestValues.Builder requestValues) {
         if (parameter.getParameterType().equals(PaymentMethodFilter.class)) {
             PaymentMethodFilter filter = (PaymentMethodFilter) argument;
-            if (filter!= null){
+            if (filter != null) {
                 requestValues.addRequestParameter("currencyCode", filter.getCurrencyCode());
-                requestValues.addRequestParameter("countryCode", filter.getCountryCode());
-                requestValues.addRequestParameter("type", filter.getType().name());
+                if (filter.getCurrencyCode() != null) {
+                    requestValues.addRequestParameter("countryCode", filter.getCountryCode());
+                }
+                if (filter.getType() != null) {
+                    requestValues.addRequestParameter("type", filter.getType().name());
+                }
             }
             return true;
         }
