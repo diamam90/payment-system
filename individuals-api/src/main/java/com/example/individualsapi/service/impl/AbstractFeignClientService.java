@@ -13,13 +13,15 @@ import java.util.function.Supplier;
 @Slf4j
 public abstract class AbstractFeignClientService {
 
-    protected abstract ExternalService getService();
+    protected abstract Services getService();
 
     protected abstract ObjectMapper getObjectMapper();
 
     protected <T> T executeRequest(Supplier<ResponseEntity<T>> execution) {
         try {
-            return execution.get().getBody();
+            T body = execution.get().getBody();
+            log.info("{} response: {}", getService(), body);
+            return body;
         } catch (FeignException.FeignClientException ex) {
             log.warn("{} return: {}, message: {}", getService(), ex.status(), ex.getMessage());
             if (ex.status() == 401 || ex.status() == 403) {

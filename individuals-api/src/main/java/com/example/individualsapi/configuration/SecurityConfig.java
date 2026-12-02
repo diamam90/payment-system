@@ -2,6 +2,7 @@ package com.example.individualsapi.configuration;
 
 import com.example.individualsapi.filter.AdminTokenReceiverFilter;
 import com.example.individualsapi.filter.CountAndTimerWebFilter;
+import com.example.individualsapi.filter.LoggingFilter;
 import com.example.individualsapi.service.TokenService;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +50,7 @@ public class SecurityConfig {
                     applyProtectedRoutes(exchange);
                 })
                 .addFilterBefore(new CountAndTimerWebFilter(registry), AUTHENTICATION)
+                .addFilterAfter(new LoggingFilter(), AUTHENTICATION)
                 .addFilterAfter(new AdminTokenReceiverFilter(tokenService, tokenHolder), AUTHORIZATION)
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
@@ -70,7 +72,6 @@ public class SecurityConfig {
         exchange.anyExchange().authenticated();
     }
 
-    @Bean
     Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtConverter() {
         var converter = new ReactiveJwtAuthenticationConverter();
         var jwtAuthorityConverter = new ReactiveJwtGrantedAuthoritiesConverterAdapter(authorityConverter());

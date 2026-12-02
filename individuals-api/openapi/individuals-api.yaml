@@ -16,11 +16,13 @@ tags:
     description: Транзакции пользователей
   - name: auth
     description: Регистрация пользователя
+  - name: payment-service
+    description: Взаимодействие с платежной системой
 
 paths:
   /api/v1/auth/login:
     post:
-      tags: [auth]
+      tags: [ auth ]
       summary: Аутентификация пользователя
       operationId: login
       requestBody:
@@ -45,7 +47,7 @@ paths:
 
   /api/v1/auth/refresh-token:
     post:
-      tags: [auth]
+      tags: [ auth ]
       security:
         - bearerAuth: [ ]
       summary: Обновление токена доступа
@@ -72,7 +74,7 @@ paths:
 
   /api/v1/auth/me:
     get:
-      tags: [auth]
+      tags: [ auth ]
       summary: Получение данных текущего пользователя
       operationId: me
       security:
@@ -99,7 +101,7 @@ paths:
 
   /api/v1/individuals:
     get:
-      tags: [person-service]
+      tags: [ person-service ]
       summary: Поиск пользователя по электронной почте
       operationId: findIndividualByEmail
       parameters:
@@ -118,7 +120,7 @@ paths:
                 $ref: '#/components/schemas/UserResponse'
 
     post:
-      tags: [person-service]
+      tags: [ person-service ]
       summary: Создание пользователя
       operationId: createIndividual
       requestBody:
@@ -143,7 +145,7 @@ paths:
 
   /api/v1/individuals/{individualId}:
     get:
-      tags: [person-service]
+      tags: [ person-service ]
       security:
         - bearerAuth: [ ]
       summary: Получение пользователя по идентификатору
@@ -189,7 +191,7 @@ paths:
     post:
       security:
         - bearerAuth: [ ]
-      tags: [person-service]
+      tags: [ person-service ]
       summary: Обновление данных пользователя
       operationId: updateIndividual
       parameters:
@@ -239,7 +241,7 @@ paths:
     delete:
       security:
         - bearerAuth: [ ]
-      tags: [person-service]
+      tags: [ person-service ]
       operationId: deleteIndividual
       summary: Удаление пользователя
       parameters:
@@ -381,10 +383,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TransactionConfirmRequest'
-              oneOf:
-                - $ref: '#/components/schemas/DepositConfirmRequest'
-                - $ref: '#/components/schemas/WithdrawalConfirmRequest'
-                - $ref: '#/components/schemas/TransferConfirmRequest'
       responses:
         '200':
           description: Транзакция подтверждена
@@ -445,6 +443,43 @@ paths:
                 items:
                   $ref: '#/components/schemas/TransactionStatusResponse'
 
+  /api/v1/payment-methods/{currencyCode}:
+    get:
+      tags: [payment-service]
+      operationId: getPaymentMethods
+      parameters:
+        - name: currencyCode
+          in: path
+          required: true
+          description: Код валюты
+          schema:
+            type: string
+        - name: countryCode
+          in: query
+          required: false
+          description: Код страны
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          description: Тип метода TRANSACTION/PAYOUT
+          schema:
+            enum: [TRANSACTION, PAYOUT]
+      responses:
+        '200':
+          description: Список доступных платежных методов
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PaymentMethodResponse'
+        '404':
+          description: Невалидный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
 components:
   securitySchemes:
@@ -564,8 +599,6 @@ components:
             state:
               type: string
 
-
-
     UserInfoResponse:
       type: object
       properties:
@@ -641,9 +674,6 @@ components:
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
@@ -656,9 +686,6 @@ components:
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
@@ -670,22 +697,19 @@ components:
         targetUserUid:
           type: string
           format: uuid
-      required: [ type, userUid, walletUid, amount, targetWalletUid, targetUserUid ]
+      required: [ type, walletUid, amount, targetWalletUid, targetUserUid ]
 
     WithdrawalInitRequest:
       type: object
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
         amount:
           type: number
-      required: [ type, userUid, walletUid, amount ]
+      required: [ type, walletUid, amount ]
 
     TransactionConfirmRequest:
       type: object
@@ -696,18 +720,16 @@ components:
       discriminator:
         propertyName: type
         mapping:
-          DEPOSIT: '#DepositConfirmRequest'
-          TRANSFER: '#TransferConfirmRequest'
-          WITHDRAWAL: '#WithdrawalConfirmRequest'
+          DEPOSIT: '#/components/schemas/DepositConfirmRequest'
+          TRANSFER: '#/components/schemas/TransferConfirmRequest'
+          WITHDRAWAL: '#/components/schemas/WithdrawalConfirmRequest'
+      required: [ type ]
 
     DepositConfirmRequest:
       type: object
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
@@ -722,9 +744,6 @@ components:
       properties:
         type:
           type: string
-        userUid:
-          type: string
-          format: uuid
         walletUid:
           type: string
           format: uuid
@@ -839,7 +858,6 @@ components:
         fee:
           type: number
 
-
     TransactionConfirmResponse:
       type: object
       properties:
@@ -907,3 +925,30 @@ components:
           type: string
         userType:
           type: string
+
+    PaymentMethodResponse:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        provider_method_type: { type: string }
+        image_url: { type: string }
+        required_fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequiredField'
+
+    RequiredField:
+      type: object
+      properties:
+        uid: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        placeholder: { type: string }
+        data_type: { type: string }
+        validation_type: { type: string }
+        validation_rule: { type: string }
+        default_value: { type: string }
+        values_options:
+          type: array
+          items: { type: string }

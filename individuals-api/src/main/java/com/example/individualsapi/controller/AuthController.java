@@ -2,6 +2,7 @@ package com.example.individualsapi.controller;
 
 import com.example.individuals.api.AuthApi;
 import com.example.individuals.dto.*;
+import com.example.individualsapi.util.JwtUtil;
 import com.example.individualsapi.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -26,11 +27,9 @@ public class AuthController implements AuthApi {
 
     @Override
     public Mono<ResponseEntity<UserInfoResponse>> me(ServerWebExchange exchange) {
-        return exchange.getPrincipal()
-                .filter(principal -> principal instanceof JwtAuthenticationToken)
-                .map(token -> (JwtAuthenticationToken) token)
-                .map(JwtAuthenticationToken::getToken)
-                .flatMap(token -> userService.currentUser(token.getSubject()))
+        return JwtUtil.extractToken(exchange)
+                .map(JwtAuthenticationToken::getName)
+                .flatMap(userService::currentUser)
                 .map(ResponseEntity::ok);
     }
 

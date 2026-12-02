@@ -1,0 +1,36 @@
+{
+  "request": {
+    "url": "/api/v1/payments",
+    "method": "POST",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": {
+          "expression": "$.internalTransactionUid",
+          "or": [
+            {
+              "equalTo": "10000000-0000-0000-0000-000000000001"
+            },
+            {
+              "equalTo": "10000000-0000-0000-0000-000000000002"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "jsonBody": {
+      "providerTransactionId": "prosto transaction id",
+      "internalTransactionId": "{{jsonPath request.body '$.internalTransactionUid'}}",
+      "amount": "{{jsonPath request.body '$.amount'}}",
+      "status": "FAILED"
+    },
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ]
+  }
+}

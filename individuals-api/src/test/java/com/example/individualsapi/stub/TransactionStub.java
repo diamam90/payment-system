@@ -15,29 +15,26 @@ public class TransactionStub {
 
     public static class IndividualService {
 
-        public static DepositInitRequest depositInitRequest(UUID userId, UUID walletId) {
+        public static DepositInitRequest depositInitRequest(UUID walletId) {
             DepositInitRequest request = new DepositInitRequest();
             request.setAmount(BigDecimal.TEN);
             request.setType(DEPOSIT_TYPE);
-            request.setUserUid(userId);
             request.setWalletUid(walletId);
             return request;
         }
 
-        public static WithdrawalInitRequest withdrawalInitRequest(UUID userId, UUID walletId) {
+        public static WithdrawalInitRequest withdrawalInitRequest(UUID walletId) {
             WithdrawalInitRequest request = new WithdrawalInitRequest();
             request.setAmount(BigDecimal.valueOf(50));
             request.setType(WITHDRAWAL_TYPE);
-            request.setUserUid(userId);
             request.setWalletUid(walletId);
 
             return request;
         }
 
-        public static TransferInitRequest transferInitRequest(UUID sourceUserId, UUID sourceWalletId, UUID targetUserId, UUID targetWalletId) {
+        public static TransferInitRequest transferInitRequest(UUID sourceWalletId, UUID targetUserId, UUID targetWalletId) {
             TransferInitRequest request = new TransferInitRequest();
             request.setAmount(BigDecimal.valueOf(100));
-            request.setUserUid(sourceUserId);
             request.setWalletUid(sourceWalletId);
             request.setType(TRANSFER_TYPE);
             request.setTargetUserUid(targetUserId);
@@ -74,21 +71,19 @@ public class TransactionStub {
             return response;
         }
 
-        public static TransactionConfirmRequest depositConfirmRequest(UUID userId, UUID walletId) {
+        public static TransactionConfirmRequest depositConfirmRequest(UUID walletId) {
             DepositConfirmRequest request = new DepositConfirmRequest();
             request.setAmount(BigDecimal.TEN);
             request.setType(DEPOSIT_TYPE);
-            request.setUserUid(userId);
             request.setWalletUid(walletId);
             request.setComment("confirm comment");
             return request;
         }
 
-        public static TransactionConfirmRequest withdrawalConfirmRequest(UUID userId, UUID walletId) {
+        public static TransactionConfirmRequest withdrawalConfirmRequest(UUID walletId) {
             WithdrawalConfirmRequest request = new WithdrawalConfirmRequest();
-            request.setWalletUid(userId);
+            request.setWalletUid(walletId);
             request.setType(WITHDRAWAL_TYPE);
-            request.setUserUid(walletId);
             request.setAmount(BigDecimal.valueOf(228));
             request.setComment("COM 1");
 
@@ -246,9 +241,9 @@ public class TransactionStub {
 
         public static com.example.transaction.dto.TransactionConfirmRequest withdrawalConfirmRequest(UUID userId, UUID walletId) {
             com.example.transaction.dto.WithdrawalConfirmRequest request = new com.example.transaction.dto.WithdrawalConfirmRequest();
-            request.setWalletUid(userId);
+            request.setWalletUid(walletId);
             request.setType(WITHDRAWAL_TYPE);
-            request.setUserUid(walletId);
+            request.setUserUid(userId);
             request.setAmount(BigDecimal.valueOf(228));
             request.setComment("COM 1");
 
@@ -334,6 +329,4 @@ public class TransactionStub {
             return response;
         }
     }
-
-
 }

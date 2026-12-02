@@ -3,11 +3,10 @@ package com.example.individualsapi.client;
 import com.example.individualsapi.configuration.AppProperties;
 import com.example.individualsapi.dto.keycloak.*;
 import com.example.individualsapi.exception.AccessDeniedException;
-import com.example.individualsapi.exception.ExternalService;
+import com.example.individualsapi.exception.Services;
 import com.example.individualsapi.exception.ExternalServiceUnavailableException;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.tracing.annotation.NewSpan;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -122,10 +121,10 @@ public class KeycloakClient {
             }
 
             if (response.statusCode().equals(HttpStatus.UNAUTHORIZED) || response.statusCode().equals(HttpStatus.FORBIDDEN)) {
-                return Flux.error(new AccessDeniedException(ExternalService.KEYCLOAK, response.statusCode().value()));
+                return Flux.error(new AccessDeniedException(Services.KEYCLOAK, response.statusCode().value()));
             }
 
-            return Flux.error(new ExternalServiceUnavailableException(ExternalService.KEYCLOAK));
+            return Flux.error(new ExternalServiceUnavailableException(Services.KEYCLOAK));
         };
     }
 

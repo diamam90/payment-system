@@ -3,7 +3,7 @@ package com.example.individualsapi.annotation;
 import java.lang.annotation.*;
 
 /**
- * Аннотация для сборка метрик MetricRegistry о количестве запросов
+ * Аннотация для сборки метрик MetricRegistry о количестве запросов
  */
 @Documented
 @Target(ElementType.METHOD)
@@ -16,6 +16,4 @@ public @interface RequestCounter {
      * @return Название метода
      */
     MetricNames metric();
-
-
 }

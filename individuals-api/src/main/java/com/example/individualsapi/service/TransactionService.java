@@ -8,11 +8,16 @@ import java.util.UUID;
 
 public interface TransactionService {
 
-    Mono<TransactionInitResponse> transactionInit(TransactionInitRequest request);
+    Mono<TransactionInitResponse> transactionInit(TransactionInitRequest request, UUID userId);
 
-    Mono<TransactionConfirmResponse> transactionConfirm(TransactionConfirmRequest request);
+    Mono<TransactionConfirmResponse> transactionConfirm(TransactionConfirmRequest request, UUID userId);
+
+    Mono<Void> success(UUID internalTransactionId, String externalTransactionId, UUID userId);
+
+    Mono<Void> failed(UUID internalTransactionId, String externalTransactionId, UUID userId);
 
     Flux<TransactionStatusResponse> findBy(TransactionFilterRequest request);
 
-    Mono<TransactionStatusResponse> findById(UUID transactionId);
+    Mono<TransactionStatusResponse> findByIdAndUserId(UUID transactionId, UUID userId);
+
 }
