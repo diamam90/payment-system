@@ -49,6 +49,7 @@ build-artifact: up eula-agree
 	$(DOCKER_COMPOSE) build currency-rate-service-3 --no-cache
 	$(DOCKER_COMPOSE) build fake-payment-provider --no-cache
 	$(DOCKER_COMPOSE) build payment-service --no-cache
+	$(DOCKER_COMPOSE) build individuals-api --no-cache
 
 start: 
 	$(DOCKER_COMPOSE) up -d
@@ -57,6 +58,7 @@ down:
 	$(DOCKER_COMPOSE) down -v
 
 clean: down
+	rm -rf ./individuals-api/build
 	rm -rf ./person-service/build
 	rm -rf ./transaction-service/build
 	rm -rf ./currency-rate-service/build

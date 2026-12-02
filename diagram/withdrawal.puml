@@ -39,7 +39,7 @@ activate IndividualsAPI
         group transaction
             TransactionService -> tsDb: Update wallet descrease balance
             TransactionService -> tsDb: Статус транзакции PENDING
-            break Transaction DB unavailable
+            break Transaction DB недоступна
                 TransactionService --> IndividualsAPI: ErrorResponse
                 IndividualsAPI --> Client: ErrorResponse
             end
@@ -53,21 +53,21 @@ activate IndividualsAPI
         IndividualsAPI -> PaymentService: POST /api/v1/payments PaymentRequest  methodId
         activate PaymentService
             PaymentService -> psDb: insert into payments status=PENDING
-            activate fpp
-                break Payment DB unavailable
-                    PaymentService --> IndividualsAPI: ErrorResponse
-                    IndividualsAPI -> TransactionService: PATCH /api/v1/transactions/{transactionId} status = FAILED
-                    TransactionService -> TransactionService: Вернуть средства
-                    group transaction
-                        TransactionService -> tsDb: update wallets inscrease balance by id
-                        TransactionService -> tsDb: update transaction by id status=FAILED
-                    end
-                    TransactionService --> IndividualsAPI: ok
-                    IndividualsAPI --> Client: ErrorResponse
+            break Payment DB недоступна
+                PaymentService --> IndividualsAPI: ErrorResponse
+                IndividualsAPI -> TransactionService: PATCH /api/v1/transactions/{transactionId} status = FAILED
+                TransactionService -> TransactionService: Вернуть средства
+                group transaction
+                    TransactionService -> tsDb: update wallets inscrease balance by id
+                    TransactionService -> tsDb: update transaction by id status=FAILED
                 end
-                psDb --> PaymentService: payment id
+                TransactionService --> IndividualsAPI: ok
+                IndividualsAPI --> Client: ErrorResponse
+            end
+            psDb --> PaymentService: payment id
+            activate fpp
                 PaymentService -> fpp: POST /api/v1/payouts
-                break Fake Payment Provider return Error
+                break Fake Payment Provider недоступен или вернул ошибку
                     fpp --> PaymentService: ErrorResponse
                     PaymentService -> psDb: update payment by id status=FAILED
                     PaymentService --> IndividualsAPI: ErrorResponse
